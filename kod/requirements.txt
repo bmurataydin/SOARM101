@@ -1,0 +1,11 @@
+# SO-ARM101 örnek kodları için gereken paketler
+# Kurulum:  python -m pip install -r requirements.txt
+#
+# Robotsuz çalışan kısımlar (kinematik, --sim modları) için bu üçü yeterli:
+numpy>=1.26
+matplotlib>=3.8
+pyserial>=3.5
+#
+# Gerçek robot için LeRobot + Feetech servo desteği (Python 3.12 önerilir, LeRobot >=3.12 ister).
+# Python 3.13'te bazı bağımlılıklar sorun çıkarabilir; sorun olursa 3.12 ortamı kurun (README).
+lerobot[feetech]

@@ -1,0 +1,32 @@
+SO-ARM101 matematik klasörü — ham kaynak dosyalar (indirme tarihi: 2026-12-17)
+=============================================================================
+
+so101_new_calib.urdf
+  URL    : https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/main/Simulation/SO101/so101_new_calib.urdf
+  Repo   : https://github.com/TheRobotStudio/SO-ARM100  (main; repo HEAD 141aea7b, 2026-11-20)
+  Dosyanın son değiştiği commit: 385e8d7c68e24945df6c60d9bd68837a4b7411ae (2025-07-02)
+  Not    : onshape-to-robot ile CAD'den üretilmiş. "new calib": her eklemin sıfırı hareket aralığının ortası.
+
+joints_properties.xml
+  URL    : https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/main/Simulation/SO101/joints_properties.xml
+  Not    : MuJoCo STS3215 parametreleri (armature 0.028, damping 0.60, frictionloss 0.052, forcerange ±3.35 N·m)
+
+lerobot_motors_bus.py  (normalizasyon: _normalize / _unnormalize, record_calibration)
+  URL    : https://raw.githubusercontent.com/huggingface/lerobot/main/src/lerobot/motors/motors_bus.py
+  Commit : dosyanın son commit'i ecb19db47956feba9ddc2979ce0c19ddf83eefc0 (2026-10-22); repo HEAD 97683c4d
+
+lerobot_so_follower.py / lerobot_config_so_follower.py  (MotorNormMode seçimi, use_degrees=True varsayılan)
+  URL    : https://raw.githubusercontent.com/huggingface/lerobot/main/src/lerobot/robots/so_follower/so_follower.py
+           https://raw.githubusercontent.com/huggingface/lerobot/main/src/lerobot/robots/so_follower/config_so_follower.py
+
+lerobot_kinematics.py  (RobotKinematics: derece -> np.deg2rad -> URDF, hedef çerçeve "gripper_frame_link")
+  URL    : https://raw.githubusercontent.com/huggingface/lerobot/main/src/lerobot/model/kinematics.py
+
+seeed_wiki.html
+  URL    : https://wiki.seeedstudio.com/lerobot_so100m_new/
+  Not    : Servo/oran tablosu: Follower F1-F6 = ST-3215-C001 (7.4V) / C018 (12V) / C047 (12V), 1:345.
+
+Web'den doğrulanan (dosya olarak indirilmeyen) servo verisi:
+  https://www.waveshare.com/st3215-servo.htm  -> ST3215 12V: 30 kg·cm locked-rotor @12V, 2.7 A, 45 rpm;
+                                                ST3215 7.4V: 19.5 kg·cm @7.4V, 2.5 A, 52 rpm
+  https://www.seeedstudio.com/SO-ARM101-Low-Cost-AI-Arm-Kit-Pro-p-6427.html -> Pro kit: follower 6x 12V STS3215 1:345

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+# Kayıt/çıktı dosyaları
+kod/kayitlar/
+*.png
+# Web sayfası kopyası (telif nedeniyle depoya eklenmez; URL KAYNAKLAR.txt içinde)
+matematik/kaynaklar/seeed_wiki.html
