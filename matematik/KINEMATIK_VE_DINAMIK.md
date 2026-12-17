@@ -31,7 +31,7 @@
 | LeRobot açı birimi (güncel `main`, `use_degrees=True` varsayılan) | Gövde eklemleri **derece** cinsinden verilir. **0°, kalibrasyonda kaydedilen min–max aralığının ortasıdır.** Gripper ise 0–100 arasıdır (0 kapalı, 100 açık). |
 | LeRobot eski modu (`use_degrees=False`) | Gövde eklemleri −100…+100 arasıdır: $\text{derece}=\text{norm}\cdot\frac{(\max-\min)}{200}\cdot\frac{360}{4095}$ |
 | LeRobot → URDF | $q_i = \mathrm{deg2rad}(\text{LeRobot}_i)$. İşaret değişmez. LeRobot'un kendi `RobotKinematics` sınıfı da tam olarak bunu yapar. |
-| URDF → DH | $\theta_i = s_i\,q_i + \theta^{\text{off}}_i$, burada $s_i=-1$ (tüm eklemler) ve $\theta^{\text{off}} = (0,\ 76.032°,\ -73.825°,\ 87.793°,\ 0)$. |
+| URDF → DH | $\theta_i = s_i\thinspace q_i + \theta^{\text{off}}_i$, burada $s_i=-1$ (tüm eklemler) ve $\theta^{\text{off}} = (0,\ 76.032°,\ -73.825°,\ 87.793°,\ 0)$. |
 | q = 0 pozu (LeRobot sıfırı) | Üst kol neredeyse dik, ön kol ve bilek yatay ileri ("Γ" şekli). TCP base_link'te (0.3914, 0.0000, 0.2265) m noktasındadır. |
 | Yatay tam uzanmış poz | q ≈ (0, 76.03°, −73.82°, −2.21°, 0). TCP (0.4795, 0, 0.1087) m noktasındadır. |
 | Maks. erişim | Pan eksenine en fazla ≈ 0.44 m yatay uzaklık, omuz noktasına en fazla ≈ 0.41 m. |
@@ -110,7 +110,7 @@ Her varsayım burada numaralandırıldı. Kodda da aynı numarayla geçer.
 ### 3.3 URDF eklem dönüşümleri (ham veri)
 
 URDF'de her eklem, ebeveyn link çerçevesinden çocuk link çerçevesine şu dönüşümü tanımlar:
-$T = \mathrm{Trans}(xyz)\,R_z(\text{yaw})R_y(\text{pitch})R_x(\text{roll})\,R_z(q)$. Bu robotta bütün eksenler yereldir: `axis = 0 0 1`.
+$T = \mathrm{Trans}(xyz)\thinspace R_z(\text{yaw})R_y(\text{pitch})R_x(\text{roll})\thinspace R_z(q)$. Bu robotta bütün eksenler yereldir: `axis = 0 0 1`.
 
 | Eklem | origin xyz [m] | origin rpy [rad] |
 |---|---|---|
@@ -144,16 +144,15 @@ Tam hassasiyetli değerler `so101_kinematik.py` içindeki `URDF_INERTIA` sözlü
 
 Standart (distal, Spong/Siciliano) DH yönteminde $i$. eklemin ekseni $z_{i-1}$'dir ve dönüşüm şöyle yazılır:
 
-$$
+```math
 A_i = R_z(\theta_i)\,T_z(d_i)\,T_x(a_i)\,R_x(\alpha_i)=
 \begin{bmatrix}
 \cos\theta_i & -\sin\theta_i\cos\alpha_i & \sin\theta_i\sin\alpha_i & a_i\cos\theta_i\\
 \sin\theta_i & \cos\theta_i\cos\alpha_i & -\cos\theta_i\sin\alpha_i & a_i\sin\theta_i\\
 0 & \sin\alpha_i & \cos\alpha_i & d_i\\
 0&0&0&1
-\end{bmatrix}
-\tag{4.1}
-$$
+\end{bmatrix} \qquad (4.1)
+```
 
 Kurallar:
 - $x_i$, $z_{i-1}$ ile $z_i$'nin **ortak normali** boyunca yönelir.
@@ -167,7 +166,7 @@ Kurallar:
 Bütün geometri q = 0'da base_link'te hesaplandı (§3.2). DH çerçeveleri şöyle yerleştirildi.
 
 - **Çerçeve 0:** Pan ekseni üzerinde, montaj yüzeyinde (z = 0) durur. **$z_0$ yukarı bakar.** URDF pan ekseni $-\hat z$ olduğundan $s_1=-1$ olur. $x_0$ robotun önüne ($+\hat x$) bakar. Base_link'ten çerçeve 0'a geçiş saf bir ötelemedir:
-  $T_{\text{base}}=\mathrm{Trans}(0.0388353,\,-8.97657\times10^{-9},\,0)$.
+  $T_{\text{base}}=\mathrm{Trans}(0.0388353,\thinspace -8.97657\times10^{-9},\thinspace 0)$.
 - **Çerçeve 1:** $z_1$ omuz-lift ekseni boyuncadır. $z_1=-\hat y$ seçildi, dolayısıyla $s_2=-1$; bu seçimle pozitif θ kolu yukarı kaldırır. $x_1 = z_0\times z_1 = +\hat x$. Ortak normal yataydır ve $a_1 = 0.0303992$ (pan ekseni → lift ekseni). Yükseklik $d_1 = 0.0624+0.0542 = 0.1166$. $\alpha_1=+90°$.
 - **Çerçeve 2, 3:** Dirsek ve bilek-flex eksenleri $z_1$'e **paraleldir**. Paralel eksenlerde ortak normal tek değildir. Standart tercih $d_i=0$ yapıldı: normal, önceki orijinden geçer. Böylece
   $a_2=\sqrt{0.11257^2+0.028^2}=0.1160000$ ve $a_3=\sqrt{0.1349^2+0.0052^2}=0.1350002$ olur.
@@ -176,22 +175,22 @@ Bütün geometri q = 0'da base_link'te hesaplandı (§3.2). DH çerçeveleri ş�
 - **Çerçeve 5:** $z_5=z_4$. Orijin, roll ekseni üzerinde TCP'nin izdüşümündedir: $d_5=0.0611+0.0981274=0.1592274$.
 - **Alet dönüşümü** $T_{\text{tool}}$ (çerçeve 5 → `gripper_frame_link`):
 
-$$
+```math
 T_{\text{tool}} = T_z(-0.0981274)\,R_x(\pi)\,R_z(-\beta)\;\cdot\;\mathrm{Trans}(-0.0079,\,-0.000218121,\,-0.0981274)\,R_y(\pi),\qquad \beta=0.0486795
-$$
+```
 
   Bu çarpım sayısal olarak şuna eşittir:
 
-$$
+```math
 T_{\text{tool}}=\begin{bmatrix}-0.99882 & 0.04866 & 0 & -0.0079013\\ -0.04866 & -0.99882 & 0 & -0.0001666\\ 0&0&1&0\\0&0&0&1\end{bmatrix}
 = R_z(\pi+\beta)\ \text{dönüşü} + (t_x,t_y,0)\ \text{öteleme}
-$$
+```
 
   Yani TCP, roll ekseninden **7.9 mm** yana (q = 0'da aşağı) kaymış bir noktadır; bu nokta sabit çenenin ucudur. URDF'deki `0.0486795` rad (2.79°) açısı, roll ekseni etrafındaki sabit bir dönüş olduğu için tamamen $T_{\text{tool}}$ içine girer.
 
 ### 4.3 Standart DH tablosu
 
-$\theta_i = s_i\,q_i+\theta_i^{\text{off}}$ (q: URDF/LeRobot açısı)
+$\theta_i = s_i\thinspace q_i+\theta_i^{\text{off}}$ (q: URDF/LeRobot açısı)
 
 | i | Eklem | $d_i$ [m] | $a_i$ [m] | $\alpha_i$ | $\theta_i^{\text{off}}$ | $s_i$ | $\theta_i$ aralığı (limitlerden) |
 |---|---|---|---|---|---|---|---|
@@ -201,7 +200,7 @@ $\theta_i = s_i\,q_i+\theta_i^{\text{off}}$ (q: URDF/LeRobot açısı)
 | 4 | wrist_flex | 0.0001778 | 0 | +90° | +87.79251° ($90°-\varphi_3$) | −1 | −7.21° … +182.79° |
 | 5 | wrist_roll | 0.1592274 | 0 | 0 | 0 | −1 | −162.79° … +157.21° |
 
-Burada $\varphi_2=\operatorname{atan2}(0.11257,\,0.028)=76.032°$ ve $\varphi_3=\operatorname{atan2}(0.0052,\,0.1349)=2.2075°$ olarak tanımlıdır. Tablonun yanında $T_{\text{base}}$ ve $T_{\text{tool}}$ dönüşümleri de kullanılır (§4.2).
+Burada $\varphi_2=\operatorname{atan2}(0.11257,\thinspace 0.028)=76.032°$ ve $\varphi_3=\operatorname{atan2}(0.0052,\thinspace 0.1349)=2.2075°$ olarak tanımlıdır. Tablonun yanında $T_{\text{base}}$ ve $T_{\text{tool}}$ dönüşümleri de kullanılır (§4.2).
 
 ### 4.4 Modified (Craig) DH tablosu
 
@@ -229,9 +228,9 @@ Standart tablonun son satırında $a_5=\alpha_5=0$ olduğundan $T_{\text{tool}}$
 
 **LeRobot → DH dönüşüm zinciri:**
 
-$$
+```math
 \boxed{\ \theta_i = -\,\mathrm{deg2rad}\big(\text{LeRobot}_i\big)+\theta_i^{\text{off}},\qquad \theta^{\text{off}}=(0,\ 1.327009,\ -1.288481,\ 1.532268,\ 0)\ \text{rad}\ }
-$$
+```
 
 Eski −100…100 modunda önce $\text{derece}=\text{norm}\cdot(\text{max}-\text{min})/200\cdot 360/4095$ uygulanır. `range_min` ve `range_max` değerleri kalibrasyon JSON dosyasındadır (`~/.cache/huggingface/lerobot/calibration/robots/so101_follower/<id>.json`). Kodda bu dönüşüm `lerobot_m100_to_deg()` fonksiyonudur.
 
@@ -243,22 +242,22 @@ Eski −100…100 modunda önce $\text{derece}=\text{norm}\cdot(\text{max}-\text
 
 (4.1)'e tablo değerleri konduğunda aşağıdaki matrisler elde edilir. Kısaltmalar: $c_i=\cos\theta_i$, $s_i=\sin\theta_i$ (bu bölümde $s_i$ sinüs anlamındadır, işaret değil).
 
-$$
+```math
 A_1=\begin{bmatrix}c_1&0&s_1&a_1c_1\\ s_1&0&-c_1&a_1s_1\\0&1&0&d_1\\0&0&0&1\end{bmatrix},\quad
 A_2=\begin{bmatrix}c_2&-s_2&0&a_2c_2\\ s_2&c_2&0&a_2s_2\\0&0&1&0\\0&0&0&1\end{bmatrix},\quad
 A_3=\begin{bmatrix}c_3&-s_3&0&a_3c_3\\ s_3&c_3&0&a_3s_3\\0&0&1&0\\0&0&0&1\end{bmatrix}
-$$
+```
 
-$$
+```math
 A_4=\begin{bmatrix}c_4&0&s_4&0\\ s_4&0&-c_4&0\\0&1&0&d_4\\0&0&0&1\end{bmatrix},\quad
 A_5=\begin{bmatrix}c_5&-s_5&0&0\\ s_5&c_5&0&0\\0&0&1&d_5\\0&0&0&1\end{bmatrix}
-$$
+```
 
 Tam zincir şudur:
 
-$$
-{}^{\text{base}}T_{\text{TCP}}(q)=T_{\text{base}}\;A_1A_2A_3A_4A_5\;T_{\text{tool}} \tag{5.1}
-$$
+```math
+{}^{\text{base}}T_{\text{TCP}}(q)=T_{\text{base}}\;A_1A_2A_3A_4A_5\;T_{\text{tool}} \qquad (5.1)
+```
 
 ### 5.2 Kapalı form FK
 
@@ -270,45 +269,44 @@ Paralel eksenler sayesinde $A_2A_3$ çarpımı bir düzlemsel 2R'dir. Kısaltmal
 
 Roll'a bağlı bilek/alet ofsetleri:
 
-$$
-w_x(\theta_5)=t_x c_5-t_y s_5,\qquad w_z(\theta_5)=d_4+t_x s_5+t_y c_5 \tag{5.2}
-$$
+```math
+w_x(\theta_5)=t_x c_5-t_y s_5,\qquad w_z(\theta_5)=d_4+t_x s_5+t_y c_5 \qquad (5.2)
+```
 
 Kol düzlemindeki koordinatlar ($X$: yatay dışarı, $Y$: yukarı; omuz-lift ekseninden ölçülür):
 
-$$
+```math
 \begin{aligned}
 X &= a_2c_2+a_3c_{23}+d_5\sin\Phi+w_x\cos\Phi\\
 Y &= a_2s_2+a_3s_{23}-d_5\cos\Phi+w_x\sin\Phi
-\end{aligned}\tag{5.3}
-$$
+\end{aligned} \qquad (5.3)
+```
 
 TCP konumu (base_link), $R\equiv a_1+X$ olmak üzere:
 
-$$
+```math
 \boxed{\;
 p_x = x_b + R\,c_1 + w_z\,s_1,\qquad
 p_y = y_b + R\,s_1 - w_z\,c_1,\qquad
-p_z = d_1 + Y\;}
-\tag{5.4}
-$$
+p_z = d_1 + Y\;} \qquad (5.4)
+```
 
-Burada $(x_b,y_b)=(0.0388353,\,-9\times10^{-9})$ ve $d_1=0.1166$'dır.
+Burada $(x_b,y_b)=(0.0388353,\thinspace -9\times10^{-9})$ ve $d_1=0.1166$'dır.
 
 Yönelim (çerçeve 5):
 
-$$
+```math
 R_{05}=\begin{bmatrix}c_1\cos\Phi & s_1 & c_1\sin\Phi\\ s_1\cos\Phi & -c_1 & s_1\sin\Phi\\ \sin\Phi & 0 & -\cos\Phi\end{bmatrix}R_z(\theta_5),\qquad
-R_{\text{TCP}}=R_{05}\,R_z(\pi+\beta) \tag{5.5}
-$$
+R_{\text{TCP}}=R_{05}\,R_z(\pi+\beta) \qquad (5.5)
+```
 
 TCP'nin yaklaşma ekseni $z_{\text{TCP}}=(c_1\sin\Phi,\ s_1\sin\Phi,\ -\cos\Phi)^T$'dir. Bu eksen her zaman kol düzleminde kalır ve düzlemdeki **pitch** açısı şöyle bulunur:
 
-$$
-\gamma=\Phi-\frac{\pi}{2}\qquad(0:\ \text{ileri yatay},\ -\tfrac{\pi}{2}:\ \text{dik aşağı}) \tag{5.6}
-$$
+```math
+\gamma=\Phi-\frac{\pi}{2}\qquad(0:\ \text{ileri yatay},\ -\tfrac{\pi}{2}:\ \text{dik aşağı}) \qquad (5.6)
+```
 
-**Sağlama (q = 0):** Bu pozda $\theta=(0,\,76.03°,\,-73.82°,\,87.79°,\,0)$ ve $\Phi=90°$ olur. Buradan:
+**Sağlama (q = 0):** Bu pozda $\theta=(0,\thinspace 76.03°,\thinspace -73.82°,\thinspace 87.79°,\thinspace 0)$ ve $\Phi=90°$ olur. Buradan:
 
 - $X=0.028+0.1349+0.15923-0.0079=0.31413$
 - $R=0.34453$
@@ -350,45 +348,45 @@ Daha yüksek ya da daha uzak hedeflerde eğik bir yaklaşma ($\gamma\approx-45°
 
 1. **Roll:** $\theta_5=s_5q_5$. Buradan $w_x,w_z$ değerleri (5.2) ile hesaplanır. Ayrıca $w_y=-d_5$.
 2. **Taban dönüşü:** $p$, çerçeve 0'a taşınır: $p^0=T_{\text{base}}^{-1}p$. TCP, kol düzleminden $w_z$ kadar yana kaymıştır. Yatay uzaklık $\rho^2=p^0_x{}^2+p^0_y{}^2$ ise:
-$$
-R=\pm\sqrt{\rho^2-w_z^2},\qquad \theta_1=\operatorname{atan2}(p^0_y,p^0_x)-\operatorname{atan2}(-w_z,\,R) \tag{6.1}
-$$
+```math
+R=\pm\sqrt{\rho^2-w_z^2},\qquad \theta_1=\operatorname{atan2}(p^0_y,p^0_x)-\operatorname{atan2}(-w_z,\,R) \qquad (6.1)
+```
    "+" kökü kolun öne uzandığı çözümdür. "−" kökü omuzun üstünden arkaya uzanan çözümdür ve genelde limit dışında kalır. $\rho<|w_z|$ ise hedef erişilemezdir.
 3. **Düzlemsel koordinatlar:** $X=R-a_1$ ve $Y=p^0_z-d_1$.
 4. **Bilek noktası:** $\Phi=\gamma+\pi/2$ alınır ve alet ofseti çıkarılır:
-$$
-u = X-(w_x\cos\Phi - w_y\sin\Phi),\qquad v = Y-(w_x\sin\Phi + w_y\cos\Phi) \tag{6.2}
-$$
+```math
+u = X-(w_x\cos\Phi - w_y\sin\Phi),\qquad v = Y-(w_x\sin\Phi + w_y\cos\Phi) \qquad (6.2)
+```
 5. **Düzlemsel 2R (kosinüs teoremi):**
-$$
-\cos\theta_3=\frac{u^2+v^2-a_2^2-a_3^2}{2a_2a_3},\qquad \theta_3=\pm\arccos(\cdot) \tag{6.3}
-$$
-$$
+```math
+\cos\theta_3=\frac{u^2+v^2-a_2^2-a_3^2}{2a_2a_3},\qquad \theta_3=\pm\arccos(\cdot) \qquad (6.3)
+```
+```math
 \theta_2=\operatorname{atan2}(v,u)-\operatorname{atan2}\big(a_3\sin\theta_3,\ a_2+a_3\cos\theta_3\big),\qquad
-\theta_4=\Phi-\theta_2-\theta_3 \tag{6.4}
-$$
+\theta_4=\Phi-\theta_2-\theta_3 \qquad (6.4)
+```
    $\theta_3<0$ çözümü "dirsek yukarı" konfigürasyonudur; q = 0 pozu da bu dala aittir. $|\cos\theta_3|>1$ ise bilek noktası erişilemezdir.
 6. **Geri dönüşüm:** $q_i=(\theta_i-\theta_i^{\text{off}})/s_i$ hesaplanır, $[-\pi,\pi)$ aralığına sarılır ve eklem limitleri kontrol edilir.
 
-**Örnek** (`ik_analytic`): $p=(0.25,\,0.05,\,0.10)$ m, $\gamma=-60°$, roll = 0 için:
+**Örnek** (`ik_analytic`): $p=(0.25,\thinspace 0.05,\thinspace 0.10)$ m, $\gamma=-60°$, roll = 0 için:
 
-- "ön/dirsek-yukarı" çözümü $q=(-13.32°,\,-24.25°,\,21.74°,\,62.51°,\,0)$ olur ve limitler içindedir.
+- "ön/dirsek-yukarı" çözümü $q=(-13.32°,\thinspace -24.25°,\thinspace 21.74°,\thinspace 62.51°,\thinspace 0)$ olur ve limitler içindedir.
 - "ön/dirsek-aşağı" çözümü $q_3=-169°$ gerektirir ve limit dışıdır.
 
 ### 6.3 Sayısal çözüm: Damped Least Squares (DLS)
 
 Hata vektörü $e=x_d-x(q)$ olsun. Her iterasyonda şu güncelleme yapılır:
 
-$$
-\Delta q = J^T\big(JJ^T+\lambda^2 I\big)^{-1}e,\qquad q\leftarrow \mathrm{clip}(q+\Delta q,\ q_{\min},q_{\max}) \tag{6.5}
-$$
+```math
+\Delta q = J^T\big(JJ^T+\lambda^2 I\big)^{-1}e,\qquad q\leftarrow \mathrm{clip}(q+\Delta q,\ q_{\min},q_{\max}) \qquad (6.5)
+```
 
 - $\lambda$ (sönüm) tekilliğe yakın yerlerde adımı sınırlar. $\lambda=0$ alındığında yöntem Moore–Penrose sözde-tersine dönüşür.
 - Artıklı görevlerde (örneğin 3D konum, 5 eklem) bu formül **en küçük normlu** $\Delta q$'yu seçer.
 - Görev seçenekleri (`ik_dls(mode=...)`):
   - `pos`: $e=p_d-p$, $J=J_v$ (3×5).
   - `pose5`: konum + pitch (+ roll). Pitch satırı doğrusaldır: $\partial\gamma/\partial q=(0,s_2,s_3,s_4,0)$. Roll satırı $(0,0,0,0,1)$'dir.
-  - `full`: 6D poz, en-küçük-kareler çözümü. Yönelim hatası $e_o=\tfrac12\,\mathrm{vee}(R_dR^T-RR_d^T)$ ile tanımlanır.
+  - `full`: 6D poz, en-küçük-kareler çözümü. Yönelim hatası $e_o=\tfrac12\thinspace \mathrm{vee}(R_dR^T-RR_d^T)$ ile tanımlanır.
 - Uygulamada adım büyüklüğü sınırlanır (en fazla 0.2 rad) ve yakınsama olmazsa rastgele yeniden başlatma yapılır.
 - Self-test sonucu: 100 rastgele erişilebilir hedefin **100'ü** $10^{-7}$ m toleransla çözüldü (ortalama ≈ 70 iterasyon). `pose5` örneği 10 iterasyonda yakınsadı.
 
@@ -402,27 +400,33 @@ $$
 
 Döner eklemler için geometrik Jacobian'ın $i$. sütunu şudur:
 
-$$
+```math
 J_i(q)= s_i\begin{bmatrix} z_{i-1}\times(p-o_{i-1})\\ z_{i-1}\end{bmatrix},\qquad
-\begin{bmatrix}v\\ \omega\end{bmatrix}=J(q)\,\dot q\quad (6\times5) \tag{7.1}
-$$
+\begin{bmatrix}v\\ \omega\end{bmatrix}=J(q)\,\dot q\quad (6\times5) \qquad (7.1)
+```
 
-Burada $s_i$, $d\theta_i=s_i\,dq_i$ ilişkisinden gelir. Bu robot için eksenler:
+Burada $s_i$, $d\theta_i=s_i\thinspace dq_i$ ilişkisinden gelir. Bu robot için eksenler:
 
 - $z_0=\hat z$
-- $z_1=z_2=z_3=(s_1,\,-c_1,\,0)^T$ (kol düzleminin normali)
-- $z_4=(c_1\sin\Phi,\,s_1\sin\Phi,\,-\cos\Phi)^T$
+- $z_1=z_2=z_3=(s_1,\thinspace -c_1,\thinspace 0)^T$ (kol düzleminin normali)
+- $z_4=(c_1\sin\Phi,\thinspace s_1\sin\Phi,\thinspace -\cos\Phi)^T$
 
 Kod (`jacobian`) bu Jacobian'ı sonlu farkla doğrular; en büyük hata $3\times10^{-9}$'dur.
 
 ### 7.2 Tekillikler
 
 5D görev (konum + pitch + roll) için kare bir Jacobian tanımlayalım:
-$J_{\text{task}}=\begin{bmatrix}J_v\\ \partial\gamma/\partial q\\ \partial q_5/\partial q\end{bmatrix}$ (5×5). Bu matrisin determinantı kapalı formda şöyle çıkar (kodla sayısal olarak doğrulandı):
+Görev Jacobian'ı (5×5):
 
-$$
-\boxed{\det J_{\text{task}} = -\,R\;a_2a_3\sin\theta_3},\qquad R=a_1+X \tag{7.2}
-$$
+```math
+J_{\text{task}}=\begin{bmatrix}J_v\\ \partial\gamma/\partial q\\ \partial q_5/\partial q\end{bmatrix}
+```
+
+Bu matrisin determinantı kapalı formda şöyle çıkar (kodla sayısal olarak doğrulandı):
+
+```math
+\boxed{\det J_{\text{task}} = -\,R\;a_2a_3\sin\theta_3},\qquad R=a_1+X \qquad (7.2)
+```
 
 Buradan iki tekillik türü çıkar:
 
@@ -453,28 +457,28 @@ Kod, $\theta_3=0$, $\theta_3=\pi$ ve omuz tekilliği için $\sigma_{\min}(J_{\te
 
 ### 8.1 Hareket denklemi
 
-$$
-\boxed{\tau = M(q)\,\ddot q + C(q,\dot q)\,\dot q + G(q)} \tag{8.1}
-$$
+```math
+\boxed{\tau = M(q)\,\ddot q + C(q,\dot q)\,\dot q + G(q)} \qquad (8.1)
+```
 
 ### 8.2 Lagrange formülasyonu
 
 Her link $j$ için kütle merkezinin (COM) doğrusal Jacobian'ı $J_{v,c_j}$, açısal Jacobian'ı $J_{\omega,j}$ ve dünya çerçevesindeki ataleti $I_j^w=R_jI_jR_j^T$ olsun. Bu durumda:
 
-$$
+```math
 \mathcal K=\tfrac12\dot q^T M(q)\dot q,\qquad
-M(q)=\sum_j\Big(m_jJ_{v,c_j}^TJ_{v,c_j}+J_{\omega,j}^T\,I_j^w\,J_{\omega,j}\Big) \tag{8.2}
-$$
+M(q)=\sum_j\Big(m_jJ_{v,c_j}^TJ_{v,c_j}+J_{\omega,j}^T\,I_j^w\,J_{\omega,j}\Big) \qquad (8.2)
+```
 
-$$
-\mathcal P=\sum_j m_j\,g\,z_{c_j}(q),\qquad G(q)=\frac{\partial\mathcal P}{\partial q}=\sum_j J_{v,c_j}^T\begin{bmatrix}0\\0\\m_jg\end{bmatrix} \tag{8.3}
-$$
+```math
+\mathcal P=\sum_j m_j\,g\,z_{c_j}(q),\qquad G(q)=\frac{\partial\mathcal P}{\partial q}=\sum_j J_{v,c_j}^T\begin{bmatrix}0\\0\\m_jg\end{bmatrix} \qquad (8.3)
+```
 
 Euler–Lagrange denklemi $\frac{d}{dt}\frac{\partial\mathcal L}{\partial\dot q}-\frac{\partial\mathcal L}{\partial q}=\tau$ uygulanır ($\mathcal L=\mathcal K-\mathcal P$). Coriolis/merkezkaç matrisi Christoffel sembolleriyle elde edilir:
 
-$$
-c_{kj}=\sum_{i=1}^{5}\tfrac12\left(\frac{\partial M_{kj}}{\partial q_i}+\frac{\partial M_{ki}}{\partial q_j}-\frac{\partial M_{ij}}{\partial q_k}\right)\dot q_i \tag{8.4}
-$$
+```math
+c_{kj}=\sum_{i=1}^{5}\tfrac12\left(\frac{\partial M_{kj}}{\partial q_i}+\frac{\partial M_{ki}}{\partial q_j}-\frac{\partial M_{ij}}{\partial q_k}\right)\dot q_i \qquad (8.4)
+```
 
 **Özellikler:**
 
@@ -484,13 +488,13 @@ $$
 
 **Yapı (bu robota özgü):**
 
-- Pan ekseni düşeydir. Bu yüzden $M_{11}$, kolun yatay uzanımının karesiyle büyür ($\sum m\,r_\perp^2$).
-- Düzlemsel blok ($q_2,q_3,q_4$), klasik 3R yapısındadır. Örneğin $M_{23}\propto a_2\,\ell_{c3}\cos\theta_3+\dots$ biçiminde terimler içerir.
+- Pan ekseni düşeydir. Bu yüzden $M_{11}$, kolun yatay uzanımının karesiyle büyür ($\sum m\thinspace r_\perp^2$).
+- Düzlemsel blok ($q_2,q_3,q_4$), klasik 3R yapısındadır. Örneğin $M_{23}\propto a_2\thinspace \ell_{c3}\cos\theta_3+\dots$ biçiminde terimler içerir.
 - Pan ile düzlemsel eklemler arasındaki çapraz terimler ($M_{1j}$) ve roll ile diğerleri arasındakiler, yalnızca küçük yanal COM ofsetlerinden gelir ($\sim10^{-6}$).
 
 **Sayısal örnek:** Yatay uzanmış pozda (URDF değerleri, $\text{kg·m}^2$):
 
-$$
+```math
 M\approx\begin{bmatrix}
 0.0299&0&0&0&-0.00009\\
 0&0.0241&0.0140&0.0040&0\\
@@ -498,7 +502,7 @@ M\approx\begin{bmatrix}
 0&0.0040&0.0026&0.0010&0\\
 -0.00009&0&0&0&0.00004
 \end{bmatrix}
-$$
+```
 
 ### 8.3 Newton–Euler (RNEA) formülasyonu
 
@@ -506,24 +510,24 @@ Bu formülasyonda vektörler dünya çerçevesinde tutulur. $z_i$ eklem ekseni, 
 
 **İleri özyineleme** ($i=1\ldots5$). Taban ivmesi $a_{o_0}=-g$ alınır; yani yerçekimi, tabanın $+g$ ile yukarı ivmelendirilmesi olarak modellenir.
 
-$$
+```math
 \begin{aligned}
 a_{o_i}&=a_{o_{i-1}}+\dot\omega_{i-1}\times(o_i-o_{i-1})+\omega_{i-1}\times\big(\omega_{i-1}\times(o_i-o_{i-1})\big)\\
 \omega_i&=\omega_{i-1}+z_i\dot q_i,\qquad
 \dot\omega_i=\dot\omega_{i-1}+z_i\ddot q_i+\omega_{i-1}\times z_i\dot q_i\\
 a_{c_i}&=a_{o_i}+\dot\omega_i\times r_{c_i}+\omega_i\times(\omega_i\times r_{c_i})
-\end{aligned}\tag{8.5}
-$$
+\end{aligned} \qquad (8.5)
+```
 
 **Geri özyineleme** ($i=5\ldots1$):
 
-$$
+```math
 \begin{aligned}
 f_i&=f_{i+1}+m_ia_{c_i}\\
 n_i&=n_{i+1}+(o_{i+1}-o_i)\times f_{i+1}+r_{c_i}\times m_ia_{c_i}+I_i^w\dot\omega_i+\omega_i\times I_i^w\omega_i\\
 \tau_i&=n_i\cdot z_i
-\end{aligned}\tag{8.6}
-$$
+\end{aligned} \qquad (8.6)
+```
 
 RNEA'nın üç ayrı kullanımı vardır:
 
@@ -565,7 +569,7 @@ Kaynaklar: [Waveshare ST3215](https://www.waveshare.com/st3215-servo.htm), [Seee
 
 ### 9.2 Kol yatay uzandığında (en kötü statik durum)
 
-Bu pozda $q=(0,\,76.03°,\,-73.82°,\,-2.21°,\,0)$ ve TCP, omuz-lift ekseninden yatayda 0.410 m uzaktadır. `gravity_torques(q, payload)` sonuçları [N·m] şöyledir (işaret URDF eksen yönündedir; tutmak için gereken tork):
+Bu pozda $q=(0,\thinspace 76.03°,\thinspace -73.82°,\thinspace -2.21°,\thinspace 0)$ ve TCP, omuz-lift ekseninden yatayda 0.410 m uzaktadır. `gravity_torques(q, payload)` sonuçları [N·m] şöyledir (işaret URDF eksen yönündedir; tutmak için gereken tork):
 
 | TCP yükü | $\tau_{\text{pan}}$ | $\tau_{\text{lift}}$ | $\tau_{\text{elbow}}$ | $\tau_{\text{wrist\_flex}}$ | lift / 12 V stall |
 |---|---|---|---|---|---|
